@@ -1,4 +1,4 @@
-<h1 align="center">Concierge</h1>
+<h1 align="center">IBM FISE Concierge</h1>
 
 <h4 align="center"><i>Providing a helping hand, through speech</i></h4>
 
