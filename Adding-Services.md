@@ -497,3 +497,50 @@ in the duplicated section by the desired increment. Prior knowledge about the si
 These limitations can be circumvented by implementing the service as a Java class,
 detailed [here](https://github.com/UCLComputerScience/COMP0016_2020_21_Team25/blob/main/App/Services-API/README.md);
 this gives you much more flexibility in URL building and response parsing.
+
+
+### Java Class
+
+Should you require more fine-grained control over the API URL, or the response parsing, it is recommended to do so using a Java class.
+
+A service must extend the abstract `ServiceRequest` class, providing the following attributes:
+
+-   `URL` - The URL where the resource provided by the API is located.
+-   If the URL requires any named parameters, they are to be added in the following format:
+-   _e.g. the [Weather API](#current-weather-api) requires a `lang` attribute: `...lang={LANGUAGE}` as per the **Attribute** `LANGUAGE` in its API format._
+-   `name` - The name of the service - **must be unique**.
+-   `category` - The category the service falls under.
+-   `APIKey` - A unique string used to access the service's API - this is obtained by registering for one on the API's website. Pass an empty string if it is not required by the service.
+-   `payload` - A `HashMap` containing the parameters required to perform the API request. The necessary keys (and values) for each service are defined in the section [above](#api-formats).
+
+Note that the concrete service class must only take one parameter - the `payload`. The concrete constructor must be of the form:
+
+    public NewServiceRequest(HashMap<String, String> payload) {
+        super("URL_HERE", "NAME_HERE", "CATEGORY_HERE", "API_Key_HERE", payload);
+    }
+
+It will then be called by the `ServiceFactory` as `new NewServiceRequest(payload);`
+
+It must also implement the following methods:
+
+-   `parseOutput(HashMap<String, Object> response);` - Defines how each service interprets its output from the API. This is also where any metadata should be set.
+
+-   `String handleErrors(HashMap<String, Object> response);` - Defines how each service interprets error messages from the API.
+
+-   `String getErrorCode(HashMap<String, Object> response);` - Defines how the HTTP error code is represented and retrieved for each service. Each service API will have a different way of representing HTTP error codes.
+
+-   `HashMap<String, String> populatePayload();` - Inserts default data into the payload if not given to avoid malformed requests. This method is what applies the attributes from the API format to a service.
+
+The service can then be called by adding its name to the switch statement in the `ServiceFactory` by adding a new case for its `name` attribute in lowercase and returning a new object of the service (which takes the `payload` as its only parameter). No other code interaction needs to take place.
+
+The service should be placed in the `services` package, in the relevant category package, defining a new package if it does not fall into an existing category.
+
+### Documentation
+
+With either extension method, please ensure to update the documentation accordingly after adding new services.
+
+The new service's name should be add to the bullet [list of recognised service names](#interface), preferably to maintain alphabetical order.
+
+The new service's API format should also be listed in the ["API Format"](#api-formats) section with its description, parameters it takes (if applicable) and any metadata it returns.
+
+The new service's name should also be added to the bullet list of [endpoints](src/main/java/services/application/README.md#endpoints) defined in the RESTful API package's README.
