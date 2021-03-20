@@ -1,8 +1,7 @@
-# Service API
-
-The service API package defines and handles the interaction between the app and external RESTful APIs over HTTP(S). It also performs its own error handling and output parsing.
+The service API package defines and handles the interaction between the app and external RESTful APIs over HTTP(S). It also performs its own error handling and output parsing. It is a completely removable component and can exist on its own and inserted anywhere.
 
 For use as a RESTful API (instead of native Java code, detailed below), more information can be found in the `api` package [here](src/main/java/services/application).
+
 
 ## Interface
 
@@ -318,63 +317,154 @@ The metadata returned by this service is:
 | `application/x-mobipocket-ebook` | `String`  | A URL to an ebook download of the book.                                   |
 |      `application/epub+zip`      | `String`  | A URL to an ebook download of the book in a different format than above.  |
 
-## Adding Services
+# RESTful Service API Interaction
 
-The API service interaction is highly extensible. There are two methods to extending Concierge with new services, detailed below.
+This Java package allows the service API interaction to be accessed via a restful API on `localhost`.
 
-### JSON Schema
+## Endpoints
 
-The JSON schema greatly simplifies the extension of Concierge's already rich API interaction ecosystem. It also allows
-for new services to be added in a language-independent manner, providing a simple and intuitive, yet powerful interface.
+The following endpoints are available:
 
-Full details on getting started with the schema can be found [here](src/main/java/services/api/schema/README.md).
+-   _"air-quality"_
+-   _"book"_
+-   _"current-weather"_
+-   _"charity-search"_
+-   _"charity-by-city"_
+-   _"dictionary"_
+-   _"ingredient"_
+-   _"joke"_
+-   _"nearest-transport"_
+-   _"news"_
+-   _"random-recipe"_
+-   _"recipe"_
+-   _"recipe-instructions"_
+-   _"stocks"_
+-   _"transport-search"_
+-   _"weather-forecast"_
 
--   After following the instructions, no code needs to be modified to add the service to Concierge.
+As per the service APIs included except any spaces in the service names are replaced with hyphens.
 
-For most services, the JSON schema should be sufficient to perform and parse API calls. However, there are some limitations with the schema; to circumvent these, the service can be implemented as a [Java class](#java-class).
+Parameters are to be supplied in the URL in lowercase form.
 
-### Java Class
+-   e.g., the dictionary service endpoint requires a `WORD` parameter (as per the outer README) and is supplied (in
+    lowercase) as:
 
-Should you require more fine-grained control over the API URL, or the response parsing, it is recommended to do so using a Java class.
+<pre>/dictionary?word=word_here</pre>
 
-A service must extend the abstract `ServiceRequest` class, providing the following attributes:
+-   Services that require multiple parameters are supplied by an ampersand (&) separated list.
 
--   `URL` - The URL where the resource provided by the API is located.
--   If the URL requires any named parameters, they are to be added in the following format:
--   _e.g. the [Weather API](#current-weather-api) requires a `lang` attribute: `...lang={LANGUAGE}` as per the **Attribute** `LANGUAGE` in its API format._
--   `name` - The name of the service - **must be unique**.
--   `category` - The category the service falls under.
--   `APIKey` - A unique string used to access the service's API - this is obtained by registering for one on the API's website. Pass an empty string if it is not required by the service.
--   `payload` - A `HashMap` containing the parameters required to perform the API request. The necessary keys (and values) for each service are defined in the section [above](#api-formats).
+Note that there are no `POST` requests available (only `GET`), setting the request method to `POST` in the request
+header will result in an error.
 
-Note that the concrete service class must only take one parameter - the `payload`. The concrete constructor must be of the form:
+## Responses
 
-    public NewServiceRequest(HashMap<String, String> payload) {
-        super("URL_HERE", "NAME_HERE", "CATEGORY_HERE", "API_Key_HERE", payload);
+All responses are of the form:
+
+<pre>    {
+       "service": "",
+       "message": "",
+       "metadata": {},
+       "code": code
     }
+</pre>
 
-It will then be called by the `ServiceFactory` as `new NewServiceRequest(payload);`
+Where
 
-It must also implement the following methods:
+-   **service** - the name of the service; this is either the endpoint, for a recognised service or `error` if a client
+    HTTP error occurs.
+-   **message** - a natural language string representing the service response - useful for voice assistants.
+-   **metadata** - extra data that may be useful, but unsuitable for natural language e.g., image/web links.
+-   **code** - the HTTP status code using [this](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status) standard.
 
--   `parseOutput(HashMap<String, Object> response);` - Defines how each service interprets its output from the API. This is also where any metadata should be set.
+## Deployment
 
--   `String handleErrors(HashMap<String, Object> response);` - Defines how each service interprets error messages from the API.
+To start the application in a Docker container, you must first build the image with:
 
--   `String getErrorCode(HashMap<String, Object> response);` - Defines how the HTTP error code is represented and retrieved for each service. Each service API will have a different way of representing HTTP error codes.
+    docker build --tag services .
 
--   `HashMap<String, String> populatePayload();` - Inserts default data into the payload if not given to avoid malformed requests. This method is what applies the attributes from the API format to a service.
+And then to start the application on port `8080`:
 
-The service can then be called by adding its name to the switch statement in the `ServiceFactory` by adding a new case for its `name` attribute in lowercase and returning a new object of the service (which takes the `payload` as its only parameter). No other code interaction needs to take place.
+    docker run --rm services services/services
 
-The service should be placed in the `services` package, in the relevant category package, defining a new package if it does not fall into an existing category.
+Note that you must be running these docker commands from one level up, just outside this folder. You should navigate to the containing folder before building or running the image:
 
-### Documentation
+    cd ..
 
-With either extension method, please ensure to update the documentation accordingly after adding new services.
+To start the application, ensuring no service is currently using port `8080`, run the following command in a terminal in
+the "services" directory (where the `pom.xml` is located):
 
-The new service's name should be add to the bullet [list of recognised service names](#interface), preferably to maintain alphabetical order.
+    mvn clean; mvn org.springframework.boot:spring-boot-maven-plugin:run
 
-The new service's API format should also be listed in the ["API Format"](#api-formats) section with its description, parameters it takes (if applicable) and any metadata it returns.
+An executable `jar` file can be used instead, built and executed manually using:
 
-The new service's name should also be added to the bullet list of [endpoints](src/main/java/services/application/README.md#endpoints) defined in the RESTful API package's README.
+    mvn clean package
+
+You can also start the application using a Python script with the following command:
+
+    python3 tools/run.py
+
+For simplicity, a shell script is included to run the service interaction as a RESTful API:
+
+    ./services
+
+Depending on your system configuration, you may need to give the script execution permissions which can only be done with administrator privileges (`sudo`):
+
+     chmod +x services
+
+
+And then perform your HTTP requests. For example, after the application is running, open a terminal and enter:
+
+    curl "localhost:8080/current-weather?city=london"
+
+This will return something similar to:
+
+<pre>
+    {
+        "service":"current weather",
+        "message":"The weather in London today is broken clouds with the temperature being 7 degrees celsius but will probably feel like 4 degrees celsius. The high will be 7 degrees celsius and the low, 6 degrees celsius. Don't forget to dress warm today!",
+        "metadata":{},
+        "code":200
+    }
+</pre>
+
+Note that the URL must be quoted to escape the question marks and ampersands if performing HTTP requests from the
+command line.
+
+### Command Line Arguments
+
+There are different execution options for the API, summarised below.
+
+Note that these can only be enabled by passing them as command line arguments to the Python `run` script or running the
+application as a `jar`. Command line arguments are unavailable with Java if not executing using a `jar` file (using
+the `java -jar ...` command).
+
+The following arguments are all optional.
+
+-   A desired port can be specified using `-port=PORT` (or one of `--port`, `-p` and `--p`). Note that this must be an
+    integer and is set to `8080` by default.
+-   Logging information to the console can be enabled with the `-l` (or `--l`) flag - logging is disabled by default.
+-   The application can be built into a single jar and executing using the `-jar` (or `--jar`) flag.
+    -   This option is only available using the Python `run` script.
+
+When using the `jar` file (with `java -jar ...`):
+
+-   The `-l` flag is supplied **without** the leading `-` character(s) - i.e. as `l`.
+-   The `-port` flag is **always** supplied with a single `-` and the same goes for `-p`.
+
+Running `python3 tools/run.py -h` gives you a similar breakdown of possible command line arguments and their aliases.
+
+-   The `-h` flag is not available outside of the Python script.
+
+## Testing
+
+To execute unit tests(served at: http://localhost:8000/surefire-report.html):
+
+    docker run -p 80:8000 -ti --rm services /services/tools/test
+
+To execute PMD analysis(served at: http://localhost:8000/pmd.html):
+
+    docker run -p 80:8000 -ti --rm services /services/tools/analysis
+
+To execute test coverage (served at: http://localhost:8000/jacoco):
+
+    docker run -p 80:8000 -ti --rm services /services/tools/coverage
