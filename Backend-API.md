@@ -7,7 +7,7 @@ machine running the backend to connect to the RESTful API.
 
 # Endpoints
 
-Parameters are to be supplied in the URL in lowercase form.
+All parameters are to be supplied in the URL - no request bodies are required.
 
 - e.g., the `services` endpoint requires an `ID` parameter and is supplied (in lowercase) as:
 
