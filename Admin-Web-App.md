@@ -9,7 +9,7 @@ To get started with development, you will need a browser that runs `JavaScript` 
 - [Node.js](https://nodejs.org) - Package manager
 - [npm](https://www.npmjs.com/get-npm) - This should come with your Node installation.
 - A (relatively recent) browser that allows JavaScript - more information on supported browsers can be found in
-  the [`package.json`](package.json#L62) file.
+  the [`package.json`](https://github.com/UCLComputerScience/COMP0016_2020_21_Team25/tree/main/Admin%20Site/package.json#L62) file.
 
 # Installation
 
@@ -66,7 +66,7 @@ The coverage report can be viewed in your default browser using:
 The report is the `index.html` file located in `coverage/lcov-report` if a browser window is not opened after all test
 suites have run.
 
-The [`tests/unit/components`](tests/unit/components) directory contains integration tests for the `.vue` single file
+The [`https://github.com/UCLComputerScience/COMP0016_2020_21_Team25/tree/main/Admin%20Site/tests/unit/components`](tests/unit/components) directory contains integration tests for the `.vue` single file
 components with the working store and backend interaction.
 
 Note that the testing suite will spawn a new instance of the backend server to use for testing and will shut it down
