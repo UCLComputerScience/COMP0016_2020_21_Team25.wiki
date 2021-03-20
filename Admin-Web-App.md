@@ -1,407 +1,101 @@
-# Backend API
+The companion web app to the **IBM FISE Concierge** allowing friends of (elderly)
+users to set up accounts and manage the details of all members in their circle. **Admins** have the ability to add and remove
+services from member accounts and view service usage history for each member.
 
-Source code for the backend of the **IBM FISE Concierge**, providing support for both the app and the companion web app, accessed via a restful API on `localhost`.
+# Prerequisites
 
-## Endpoints
+To get started with development, you will need a browser that runs `JavaScript` and some extra prerequisites:
 
-Parameters are to be supplied in the URL in lowercase form.
+- [Node.js](https://nodejs.org) - Package manager
+- [npm](https://www.npmjs.com/get-npm) - This should come with your Node installation.
+- A (relatively recent) browser that allows JavaScript - more information on supported browsers can be found in
+  the [`package.json`](package.json#L62) file.
 
--   e.g., the `services` endpoint requires an `ID` parameter and is supplied (in lowercase) as:
+# Installation
 
-<pre>/services?id=id_here</pre>
+To install the necessary packages, run the following command:
 
--   Endpoints that require multiple parameters are supplied by an ampersand (&) separated list of strings.
+    npm install
 
-### Web App Endpoints
+# Deployment
 
-Required endpoints for the Concierge web app with required parameters and expected responses:
+Before running the application, ensure the
+[backend](https://github.com/UCLComputerScience/COMP0016_2020_21_Team25/tree/main/Backend) is running on `localhost`
+on port `8100`.
 
-<table>
-<tr>
-<th>Endpoint</th>
-<th>Params</th>
-<th>Method</th>
-<th>Response</th>
-<th>Description</th>
-</tr>
+- Should you want to run the server on a different port, you must change the `PORT` value in
+  the [`src/backend/api.js`](src/backend/api.js#L3) script to match before running.
 
-<tr>
-<td align="center">login</td>
-<td align="center"><pre>username-or-email<br>password</pre></td>
-<td align="center"><pre>GET</pre></td>
-<td>
-<pre>
-{
- "success": boolean,
- "message": String,
- "username" String
- "errors": {
-     "field": String,
-     "message": String,
- }
- "code": int
-}
-</pre>
-</td>
-<td>Checks the database to see if the login details are correct.</td>
-</tr>
+The backend can also be started by running:
 
-<tr>
-<td align="center">register</td>
-<td align="center">
-<pre>username<br>first-name<br>last-name<br>email<br>phone-number<br>password</pre>
-</td>
-<td align="center"><pre>POST</pre></td>
-<td>
-<pre>
-{
- "success": boolean,
- "message": String,
- "errors": {
-     "field": String,
-     "message": String,
- }
- "code": int
-}
-</pre>
-</td>
-<td>Register a new admin account and store the details in the database.</td>
-</tr>
+    npm run-script backend
 
-<tr>
-<td align="center">admin</td>
-<td align="center"><pre>username</pre></td>
-<td align="center"><pre>GET</pre></td>
-<td>
-<pre>
-{
- "success": boolean,
- "message": String,
- "data": {
-     "first_name": String,
-     "last_name": String,
-     "email": String,
-     "phone_number": String,
-     "password": String,
-     "profile_picture": String,
- }
- "code": int
-}
-</pre>
-</td>
-<td>Return the data stored for an admin's account.</td>
-</tr>
+To view the web app in a development server run the following command:
 
-<tr>
-<td align="center">members</td>
-<td align="center"><pre>username</pre></td>
-<td align="center"><pre>GET</pre></td>
-<td>
-<pre>
-{
- "success": boolean,
- "message": String,
- "members": {
-     user-id: {
-         "first_name": String,
-         "last_name": String,
-         "phone_number": String,
-         "prefix": String,
-         "profile_picture": String
-     } ...
- },
- "code": int
-}
-</pre>
-</td>
-<td>Return all users registered under the given admin username.</td>
-</tr>
+    npm run-script start:dev
 
-<tr>
-<td align="center">member-services</td>
-<td align="center"><pre>user-id</pre></td>
-<td align="center"><pre>GET</pre></td>
-<td>
-<pre>
-{
- "success": boolean,
- "message": String,
- "services": [{
-    "service_id": int,
-    "service_name": String,
-    "description": String,
-    "icon": String,
-    }, ... ]
- },
- "code": int
-}
-</pre>
-</td>
-<td>Return all services added to the given user's account.</td>
-</tr>
+To view the web app in production mode (with all necessary optimisations performed) run the following command:
 
-<tr>
-<td align="center">service-categories</td>
-<td align="center"></td>
-<td align="center"><pre>GET</pre></td>
-<td>
-<pre>
-{
- "success": boolean,
- "message": String,
- "categories": Array
- "code": int
-}
-</pre>
-</td>
-<td>Return all possible service categories currently stored in database. <b>Sorted alphabetically by category name.</b></td>
-</tr>
+    npm start
 
-<tr>
-<td align="center">profile-pictures</td>
-<td align="center"></td>
-<td align="center"><pre>GET</pre></td>
-<td>
-<pre>
-{
- "success": boolean,
- "message": String,
- "profile-pictures": {
-    profile_picture_id: String,
-    ...
- }
- "code": int
-}
-</pre>
-</td>
-<td>Return all profile pictures.</td>
-</tr>
+For convenience, the backend can be started along with the (development) web app in a single command.
 
-<tr>
-<td align="center">services-in-category</td>
-<td align="center"><pre>category</pre></td>
-<td align="center"><pre>GET</pre></td>
-<td>
-<pre>
-{
- "success": boolean,
- "message": String,
- "services": [{
-         "service_id": int,
-         "name": String,
-         "category": String,
-         "icon": String,
-         "description": String,
-     }, ... ],
- "code": int
-}
-</pre>
-</td>
-<td>Return all services in the given category. <b>Sorted alphabetically by service name.</b></td>
-</tr>
+The development version:
 
-<tr>
-<td align="center">add-service-to-user</td>
-<td align="center"><pre>user-id<br>service-id</pre></td>
-<td align="center"><pre>POST</pre></td>
-<td>
-<pre>
-{
- "success": boolean,
- "message": String,
- "code": int
-}
-</pre>
-</td>
-<td>Add the given service to the user with the given user ID.</td>
-</tr>
+    npm run-script start:dev:backend
 
-<tr>
-<td align="center">remove-service-from-user</td>
-<td align="center"><pre>user-id<br>service-id</pre></td>
-<td align="center"><pre>POST</pre></td>
-<td>
-<pre>
-{
- "success": boolean,
- "message": String,
- "code": int
-}
-</pre>
-</td>
-<td>Remove the given service from the user's account with the given user ID.</td>
-</tr>
+The production version:
 
-<tr>
-<td align="center">update-admin</td>
-<td align="center"><pre>username<br>first-name<br>last-name<br>email<br>phone-number<br>password<br>profile-picture</pre></td>
-<td align="center"><pre>POST</pre></td>
-<td>
-<pre>
-{
- "success": boolean,
- "message": String,
- "code": int
-}
-</pre>
-</td>
-<td>Update the admin's profile data.</td>
-</tr>
+    npm run-script start:backend
 
-<tr>
-<td align="center">add-member</td>
-<td align="center"><pre>username<br>first-name<br>last-name<br>phone-number<br>prefix<br>profile-picture</pre></td>
-<td align="center"><pre>POST</pre></td>
-<td>
-<pre>
-{
- "success": boolean,
- "message": String,
- "user_id": int,
- "registration_code": String,
- "code": int
-}
-</pre>
-</td>
-<td>Add a new user registered under the given admin. Note this should also generate the registration code for that user.</td>
-</tr>
+Note that this starts the backend without any logging information and also starts and shutdowns the server on every run.
 
-<tr>
-<td align="center">remove-member</td>
-<td align="center"><pre>user-id</pre></td>
-<td align="center"><pre>DELETE</pre></td>
-<td>
-<pre>
-{
- "success": boolean,
- "message": String,
- "code": int
-}
-</pre>
-</td>
-<td>Delete a user's account from an admin.</td>
-</tr>
+- It is recommended you start the backend manually and leave it running in the backend instead of using these two
+  commands.
 
-<tr>
-<td align="center">update-member</td>
-<td align="center" align="center"><pre>user-id<br>first-name<br>last-name<br>phone-number<br>prefix<br>profile-picture</pre></td>
-<td align="center"><pre>POST</pre></td>
-<td>
-<pre>
-{
- "success": boolean,
- "message": String,
- "code": int
-}
-</pre>
-</td>
-<td>Update the details for a given user.</td>
-</tr>
+# Testing
 
-<tr>
-<td align="center">member-history</td>
-<td align="center"><pre>user-id</pre></td>
-<td align="center"><pre>GET</pre></td>
-<td>
-<pre>
-{
- "success": boolean,
- "message": String,
- "history": [{
-         "service_id": int,
-         "service_name": String,
-         "timestamp": Integer,
-     }],
- "code": int
-}
-</pre>
-</td>
-<td>Return (full) service usage history for the given user. <b>Sorted by the timestamp, with most recent entries first.</b></td>
-</tr>
+The tests can be run using the following command:
 
-<tr>
-<td align="center">member-service-data</td>
-<td align="center"><pre>user-id<br>service-id</pre></td>
-<td align="center"><pre>GET</pre></td>
-<td>
-<pre>
-{
- "success": boolean,
- "message": String,
- "fields": {
-    "field_name": Any, 
-    ...
-    },
- "code": int
-}
-</pre>
-</td>
-<td>Return the fields required by the given service, for the given user, and the values they currently hold.</b></td>
-</tr>
+    npm test
 
-<tr>
-<td align="center">update-member-service-data</td>
-<td align="center"><pre>user-id<br>service-id<br>fields (Map)</pre></td>
-    <td align="center"><pre>POST</pre></td>
-<td>
-<pre>
-{
- "success": boolean,
- "message": String,
- "code": int
-}
-</pre>
-</td>
-<td>Update the required data for the given service, assigned to the given user.</b></td>
-</tr>
+The coverage report can be viewed in your default browser using:
 
-</table>
+    npm run-script coverage
 
-## Deployment
+The report is the `index.html` file located in `coverage/lcov-report` if a browser window is not opened after all test
+suites have run.
 
-To start the application, ensuring no service is currently using port `8100`, run the following command in a terminal in this directory (where the `pom.xml` is located):
+The [`tests/unit/components`](tests/unit/components) directory contains integration tests for the `.vue` single file
+components with the working store and backend interaction.
 
-    mvn clean; mvn org.springframework.boot:spring-boot-maven-plugin:run
+Note that the testing suite will spawn a new instance of the backend server to use for testing and will shut it down
+once complete. Ensure no other service is using port `8100` prior to running these tests.
 
-An executable `jar` file can be used instead, built and executed manually using:
+However, this starts and shutdowns the backend every time the test suite is run. If you would like to run the tests
+without this, opting to run the server manually in the background:
 
-    mvn clean package
+    npm run-script test:noserver
 
-You can also start the application using a Python script with the following command:
+Similarly, for the coverage report:
 
-    python3 tools/run.py
+    npm run-script coverage:noserver
 
-And then perform your HTTP requests. For example, after the application is running (on port 8100), open a terminal and enter:
+# Publish
 
-    curl "localhost:8100/services?id=1"
+To publish an update to the website, run the following command:
 
-This will return something similar (depending on the user) to:
+    npm run-script deploy
 
-    {
-        "services":["random-recipe"],
-        "code":200
-    }
+A live version of the web app can be found [here](https://fise-concierge.web.app/) should you not want to serve it
+locally.
 
-Note that the URL must be quoted to escape the question marks and ampersands if performing HTTP requests from the command line.
+- Note that the backend server **must** still be manually started.
 
-### Command Line Arguments
+**Note that the web app does not work on Safari if not served locally (i.e., on `localhost` instead of
+at `fise-concierge.web.app`) due to cross-origin restrictions and the lack of a HTTPS certificate for the backend.**
 
-There are different execution options for the API, summarised below.
+- Safari blocks API calls to `localhost` as the backend uses `HTTP` (instead of `HTTPS`) - it also does not allow
+  self-signed SSL certificates to be used to get around this.
 
-Note that these can only be enabled by passing them as command line arguments to the Python `run` script or running the application as a `jar`. Command line arguments are unavailable with Java if not executing using a `jar` file (using the `java -jar ...` command).
-
-The following arguments are all optional.
-
--   A desired port can be specified using `-port=PORT` (or one of `--port`, `-p` and `--p`). Note that this must be an integer and is set to `8100` by default.
--   Logging information to the console can be enabled with the `-l` (or `--l`) flag - logging is disabled by default.
--   The application can be built into a single jar and executing using the `-jar` (or `--jar`) flag.
-    -   This option is only available using the Python `run` script.
-
-When using the `jar` file (with `java -jar ...`):
-
--   The `-l` flag is supplied **without** the leading `-` character(s) - i.e. as `l`.
--   The `-port` flag is **always** supplied with a single `-` and the same goes for `-p`.
-
-Running `python3 tools/run.py -h` gives you a similar breakdown of possible command line arguments and their aliases.
-
--   The `-h` flag is not available outside of the Python script.
+- Using self-signed certificates would prevent the web app from working entirely on Safari.
