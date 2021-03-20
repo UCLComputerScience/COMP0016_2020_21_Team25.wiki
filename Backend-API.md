@@ -1,13 +1,11 @@
-# Backend API
-
-Source code for the backend of the **IBM FISE Concierge**, providing support for both the app and the companion web app,
+The backend of the **IBM FISE Concierge**, providing support for both the app and the companion web app,
 accessed via a restful API on `localhost`.
 
 The backend can be run on a separate server-like device in a fully-federated manner. To accommodate this, the backend
 sends out UDP broadcast messages to all devices in the local network allowing devices to discover the IP address of the
 machine running the backend to connect to the RESTful API.
 
-## Endpoints
+# Endpoints
 
 Parameters are to be supplied in the URL in lowercase form.
 
@@ -17,7 +15,7 @@ Parameters are to be supplied in the URL in lowercase form.
 
 - Endpoints that require multiple parameters are supplied by an ampersand (&) separated list of strings.
 
-### Web App Endpoints
+## Web App Endpoints
 
 Required endpoints for the Concierge web app with required parameters and expected responses:
 
@@ -362,7 +360,7 @@ Required endpoints for the Concierge web app with required parameters and expect
 
 </table>
 
-## Deployment
+# Deployment
 
 To start the application in a Docker container, you must first build the image with:
 
@@ -405,7 +403,7 @@ This will return something similar (depending on the user) to:
 Note that the URL must be quoted to escape the question marks and ampersands if performing HTTP requests from the
 command line.
 
-### Command Line Arguments
+## Command Line Arguments
 
 There are different execution options for the API, summarised below.
 
