@@ -9,7 +9,7 @@ To get started with development, you will need a browser that runs `JavaScript` 
 - [Node.js](https://nodejs.org) - Package manager
 - [npm](https://www.npmjs.com/get-npm) - This should come with your Node installation.
 - A (relatively recent) browser that allows JavaScript - more information on supported browsers can be found in
-  the [`package.json`](https://github.com/UCLComputerScience/COMP0016_2020_21_Team25/tree/main/Admin%20Site/package.json#L62) file.
+  the [`package.json`](https://github.com/UCLComputerScience/COMP0016_2020_21_Team25/tree/main/Admin%20Site/package.json#L64) file.
 
 # Installation
 
@@ -24,7 +24,7 @@ Before running the application, ensure the
 on port `8100`.
 
 - Should you want to run the server on a different port, you must change the `PORT` value in
-  the [`src/backend/api.js`](src/backend/api.js#L3) script to match before running.
+  the [`src/backend/api.js`](https://github.com/UCLComputerScience/COMP0016_2020_21_Team25/tree/main/Admin%20Site/src/backend/api.js#L3) script to match before running.
 
 The backend can also be started by running:
 
