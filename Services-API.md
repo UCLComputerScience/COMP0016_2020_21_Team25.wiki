@@ -1,6 +1,6 @@
 The service API package defines and handles the interaction between the app and external RESTful APIs over HTTP(S). It also performs its own error handling and output parsing. It is a completely removable component and can exist on its own and inserted anywhere.
 
-For use as a RESTful API (instead of native Java code, detailed below), more information can be found in the `api` package [here](src/main/java/services/application).
+For use as a RESTful API (instead of native Java code, detailed below), more information can be found in the section [below](#RESTful-Service API-Interaction).
 
 
 ## Interface
@@ -53,7 +53,7 @@ The `getName()` method should be used to check what service was returned to dete
 
 An example implementation showing how to retrieve responses can be found in test package.
 
-The following section defines the required parameters needed by each service. See the [_"Adding Services"_](#adding-services) section for more information on how to integrate new services.
+The following section defines the required parameters needed by each service. See the [_"Adding Services"_](https://github.com/UCLComputerScience/COMP0016_2020_21_Team25/wiki/Adding-Services) wiki article for more information on how to integrate new services.
 
 ## API Formats
 
