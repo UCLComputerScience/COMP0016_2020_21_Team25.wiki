@@ -502,8 +502,7 @@ Array iteration can be achieved by duplicating the desired section of the `messa
 in the duplicated section by the desired increment. Prior knowledge about the size of the array returned is required.
 
 These limitations can be circumvented by implementing the service as a Java class,
-detailed [here](https://github.com/UCLComputerScience/COMP0016_2020_21_Team25/blob/main/App/Services-API/README.md);
-this gives you much more flexibility in URL building and response parsing.
+detailed in the next section; this gives you much more flexibility in URL building and response parsing.
 
 
 # Java Class
@@ -514,11 +513,11 @@ A service must extend the abstract `ServiceRequest` class, providing the followi
 
 -   `URL` - The URL where the resource provided by the API is located.
 -   If the URL requires any named parameters, they are to be added in the following format:
--   _e.g. the [Weather API](#current-weather-api) requires a `lang` attribute: `...lang={LANGUAGE}` as per the **Attribute** `LANGUAGE` in its API format._
+-   _e.g. the [Weather API](https://github.com/UCLComputerScience/COMP0016_2020_21_Team25/wiki/Services-API#current-weather-api) requires a `lang` attribute: `...lang={LANGUAGE}` as per the **Attribute** `LANGUAGE` in its API format._
 -   `name` - The name of the service - **must be unique**.
 -   `category` - The category the service falls under.
 -   `APIKey` - A unique string used to access the service's API - this is obtained by registering for one on the API's website. Pass an empty string if it is not required by the service.
--   `payload` - A `HashMap` containing the parameters required to perform the API request. The necessary keys (and values) for each service are defined in the section [above](#api-formats).
+-   `payload` - A `HashMap` containing the parameters required to perform the API request. The necessary keys (and values) for each service are defined in the [API Formats](https://github.com/UCLComputerScience/COMP0016_2020_21_Team25/wiki/Services-API#api-formats) section.
 
 Note that the concrete service class must only take one parameter - the `payload`. The concrete constructor must be of the form:
 
@@ -546,8 +545,8 @@ The service should be placed in the `services` package, in the relevant category
 
 With either extension method, please ensure to update the documentation accordingly after adding new services.
 
-The new service's name should be add to the bullet [list of recognised service names](#interface), preferably to maintain alphabetical order.
+The new service's name should be add to the bullet [list of recognised service names](https://github.com/UCLComputerScience/COMP0016_2020_21_Team25/wiki/Services-API#interface), preferably to maintain alphabetical order.
 
-The new service's API format should also be listed in the ["API Format"](#api-formats) section with its description, parameters it takes (if applicable) and any metadata it returns.
+The new service's API format should also be listed in the ["API Format"](https://github.com/UCLComputerScience/COMP0016_2020_21_Team25/wiki/Services-API#api-formats) section with its description, parameters it takes (if applicable) and any metadata it returns.
 
-The new service's name should also be added to the bullet list of [endpoints](src/main/java/services/application/README.md#endpoints) defined in the RESTful API package's README.
+The new service's name should also be added to the bullet list of [endpoints](https://github.com/UCLComputerScience/COMP0016_2020_21_Team25/wiki/Services-API#endpoints) defined in the RESTful API package's README.
