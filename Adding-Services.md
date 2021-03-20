@@ -1,4 +1,8 @@
-# Concierge API Plugin
+# Adding Services
+
+The API service interaction is highly extensible. There are two methods to extending Concierge with new services, detailed below.
+
+## Concierge API Plugin
 
 This Java package greatly simplifies the extension of Concierge's already rich API interaction ecosystem. It also allows
 for new services to be added in a language-independent manner, providing a simple and intuitive, yet powerful interface.
@@ -13,7 +17,10 @@ Adding a new service assumes, and requires, prior knowledge of the API, its endp
 response structure. Prior knowledge about HTTP status codes (and what they mean) used by the API are required for custom
 exception reporting.
 
-## Schema Structure
+For most services, the JSON schema should be sufficient to perform and parse API calls. However, there are some limitations with the schema; to circumvent these, the service can be implemented as a [Java class](#java-class).
+
+
+### Schema Structure
 
 New services can be defined using a `JSON` schema with the following possible sections (bold implies a required section):
 
@@ -35,7 +42,7 @@ New services can be defined using a `JSON` schema with the following possible se
 
 The sections are defined as the following:
 
-### Name
+#### Name
 
 If you want to give your service a specific name, you can do so using the `name` field. If this field is blank or not
 specified, the service name defaults to the name of the `JSON` schema.
@@ -43,12 +50,12 @@ specified, the service name defaults to the name of the `JSON` schema.
 -   Note that this is only used when reporting (error) responses from the API - the filename of the schema is still used to
     resolve the schema.
 
-### Description
+#### Description
 
 You can provide a description of this service for others looking over your schema - this has no effect on service
 interaction.
 
-### URL
+#### URL
 
 The base URL of the endpoint is defined here with no query parameters.
 
@@ -64,7 +71,7 @@ So, for the weather service, the `url` field will be defined as:
 
 <pre>api.openweathermap.org/data/2.5/weather</pre>
 
-### Endpoints
+#### Endpoints
 
 Some APIs have parameter-based endpoints
 e.g., `api.someApi/someFixedEndpoint/{parameter}/{anotherParameter}?{queryParameter}={someValue}`.
@@ -118,7 +125,7 @@ array.**
 Note that if the `default` value is the empty string and no value is provided for the API call at runtime, an exception
 is thrown.
 
-### API Key
+#### API Key
 
 The API key to access the endpoint is defined here.
 
@@ -148,7 +155,7 @@ The `api-key` field has the following sub-fields:
 </tr>
 </table>
 
-### Parameters
+#### Parameters
 
 This section defines how to add custom parameters to the URL. It is required if you'd like to include any custom (or
 default) parameters.
@@ -192,7 +199,7 @@ not required.
 
 A blank `default` value and no value supplied for the API call will skip the parameter from being added.
 
-### Message
+#### Message
 
 This section defines how to parse the `JSON` API response into a natural language string with useful, understandable
 information.
@@ -204,7 +211,7 @@ It uses a custom syntax defined as follows:
 
 If the value is stored in some nested object in the response, two object notation forms can be used to access it:
 
-#### Map notation
+##### Map notation
 
 Map notation can be used to access data stored in nested maps.
 
@@ -235,7 +242,7 @@ If it was nested further, e.g.,
 
 We add all parent maps, separated by `.` characters: `{result.inner.message}` - this will also return `"Hello World"`.
 
-#### Array Notation
+##### Array Notation
 
 If the data is stored in an array, rather than a map, **array notation** is used instead.
 
@@ -260,7 +267,7 @@ Note that indexing rules still apply - accessing an index outside the range of t
 Also note that if the array is nested in some map(s), prefix the array name with the names of the maps that contain it,
 using **map notation**.
 
-#### Usage
+##### Usage
 
 These object notation forms can be chained together to access deeply nested objects (with
 some [limitations](#limitations)).
@@ -290,7 +297,7 @@ Technically speaking, the `message` attribute does not _need_ to be a natural la
 -   However, typing information may be lost using this method; a better approach is to define the structure using
     the [`metadata`](#metadata) field defined below.
 
-### Error Code Name
+#### Error Code Name
 
 Should you want to return custom error messages for a set of HTTP error codes, the `error_code_name` defines where in
 the `JSON` response, returned by the API, to look for the error code.
@@ -318,7 +325,7 @@ Note that the value of `error_code_name` must be of type string.
 If the API does not return an HTTP status code, only a default catch-all error message should be defined in the schema
 and this field can safely be omitted.
 
-### Error Messages
+#### Error Messages
 
 Should you want to return custom error messages for a set of HTTP error codes, you can define them in
 the `error_messages` section.
@@ -345,7 +352,7 @@ Also, note that the error codes must be double-quoted (as per `JSON` standards) 
 
 If the API does not return any HTTP codes, any fields other than `"default"` are redundant.
 
-### Metadata
+#### Metadata
 
 Some information may be unsuitable for speech synthesis but may be needed elsewhere - this is referred to as `metadata`
 and specified in the `metadata` section of the schema.
@@ -373,7 +380,7 @@ As with the [`parameters`](#parameters) section, the following shorthand also ex
 
 The value specified by `parameter_name` does not have to be a single data point - it can also be an object.
 
-#### Custom Metadata Structure
+##### Custom Metadata Structure
 
 Consider the [example response](https://openweathermap.org/current#current_JSON) from the OpenWeatherMap API.
 
@@ -422,14 +429,14 @@ instead, its `children` are.
 Note that the parameter will be skipped if it is marked as `custom` but no `children` attribute is present -
 if `children` is empty, the metadata returned for the parameter will also be empty.
 
-### Error Metadata
+#### Error Metadata
 
 Metadata parsing can also be performed with the error responses, using the exact same structure as
 the [metadata](#metadata) section.
 
 The only difference is that this is defined under a separate `erorr_metadata` section in the schema.
 
-## Example Schema
+### Example Schema
 
 New services can then be added by uploading the `JSON` schema into the `resources` folder of the package.
 
@@ -480,7 +487,7 @@ been omitted):
 The syntax in the `message` field was obtained by observing
 the [example response](https://openweathermap.org/current#current_JSON) for the endpoint.
 
-## Limitations
+#### Limitations
 
 Naturally, there is only so much that can be done with just string syntax parsing.
 
@@ -499,7 +506,7 @@ detailed [here](https://github.com/UCLComputerScience/COMP0016_2020_21_Team25/bl
 this gives you much more flexibility in URL building and response parsing.
 
 
-### Java Class
+## Java Class
 
 Should you require more fine-grained control over the API URL, or the response parsing, it is recommended to do so using a Java class.
 
@@ -535,7 +542,7 @@ The service can then be called by adding its name to the switch statement in the
 
 The service should be placed in the `services` package, in the relevant category package, defining a new package if it does not fall into an existing category.
 
-### Documentation
+## Documentation
 
 With either extension method, please ensure to update the documentation accordingly after adding new services.
 
