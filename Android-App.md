@@ -29,17 +29,17 @@ The app was designed to be developer friendly, allowing developers to add their 
 
 Example code:
 
-GetRequestFramework:
+`GetRequestFramework:`
 
-GetRequestFramework getRequestFramework = new GetRequestFramework("https://www.example.com/");
+`GetRequestFramework getRequestFramework = new GetRequestFramework("https://www.example.com/");`
 
-ArrayList<String> response = getRequestFramework.makeRequest("endpoint?parameter=value");
+`ArrayList<String> response = getRequestFramework.makeRequest("endpoint?parameter=value");`
   
-PostRequestFramework:
+`PostRequestFramework:`
 
-PostRequestFramework postRequestFramework = new PostRequestFramework("https://www.example.com/");
+`PostRequestFramework postRequestFramework = new PostRequestFramework("https://www.example.com/");`
 
-ArrayList<String> response = postRequestFramework.request("endpoint", "parameter=\"value\"");
+`ArrayList<String> response = postRequestFramework.request("endpoint", "parameter=\"value\"");`
 
 
 2. App design - the app starts up on MainActivity. As new features are added, we recognise that some of these features may require their own activity as our Alarms feature does, for example. To facilitate this, we added a scrollable view to MainActivity where you can add a button linking to your activity without having to worry about how much space is left on MainActivity.
