@@ -9,7 +9,7 @@ To get started with development, you will need a browser that runs `JavaScript` 
 - [Node.js](https://nodejs.org) - Package manager
 - [npm](https://www.npmjs.com/get-npm) - This should come with your Node installation.
 - A (relatively recent) browser that allows JavaScript - more information on supported browsers can be found in
-  the [`package.json`](https://github.com/UCLComputerScience/COMP0016_2020_21_Team25/tree/main/Admin%20Site/package.json#L64) file.
+  the [`package.json`](https://github.com/UCLComputerScience/COMP0016_2020_21_Team25/tree/main/Admin%20Site/package.json#L69) file.
 
 # Installation
 
