@@ -23,7 +23,7 @@ To start the application in a Docker container, you must first build the image w
 
 And then to start the application on port `8100`:
 
-    docker run --rm backend backend/backend
+    docker run --rm -it -p 8100:8100 backend backend
 
 Note that you must be running these docker commands from one level up, just outside this folder. You should navigate to
 the containing folder before building or running the image:
