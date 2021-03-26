@@ -5,18 +5,11 @@ The backend can be run on a separate server-like device in a fully-federated man
 sends out UDP broadcast messages to all devices in the local network allowing devices to discover the IP address of the
 machine running the backend to connect to the RESTful API.
 
-# Endpoints
+## Deployment
 
-All parameters are to be supplied in the URL - no request bodies are required.
+The backend is containerised to make for simple deployment.
 
-- e.g., the `services` endpoint requires an `ID` parameter and is supplied (in lowercase) as:
-
-<pre>/services?id=id_here</pre>
-
-- Endpoints that require multiple parameters are supplied by an ampersand (&) separated list of strings.
-
-# Deployment
-
+### Docker
 To start the application in a Docker container, you must first build the image with:
 
     docker build --tag backend .
@@ -25,10 +18,9 @@ And then to start the application on port `8100`:
 
     docker run --rm -it -p 8100:8100 backend backend
 
-Note that you must be running these docker commands from one level up, just outside this folder. You should navigate to
-the containing folder before building or running the image:
+### Without Docker
 
-    cd ..
+If you would prefer to not use Docker, you will need JDK 11 and Maven installed.
 
 To start the application, ensuring no service is currently using port `8100`, run the following command in a terminal in
 this directory (where the `pom.xml` is located):
@@ -42,21 +34,8 @@ An executable `jar` file can be used instead, built and executed manually using:
 You can also start the application using a Python script with the following command:
 
     python3 tools/run.py
-
-And then perform your HTTP requests. For example, after the application is running (on port 8100), open a terminal and
-enter:
-
-    curl "localhost:8100/services?id=1"
-
-This will return something similar (depending on the user) to:
-
-    {
-        "services": ["random-recipe"],
-        "code": 200
-    }
-
-Note that the URL must be quoted to escape the question marks and ampersands if performing HTTP requests from the
-command line.
+    
+This requires python to be installed.
 
 ## Command Line Arguments
 
